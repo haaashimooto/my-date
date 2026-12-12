@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f8fc">
+<title>My Data</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;background:#f7f8fc;color:#303746;
+  font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
+}
+header{padding:25px 20px 18px}
+header small{color:#8992a3;font-size:12px}
+header h1{font-size:27px;margin:5px 0}
+header p{font-size:13px;color:#8992a3;margin:0}
+main{padding:8px 16px 100px;max-width:650px;margin:auto}
+.card{
+  background:white;border:1px solid #e8eaf0;
+  border-radius:17px;padding:19px;margin-bottom:14px;
+}
+.card h2{font-size:16px;margin:0 0 13px}
+.muted{color:#929aaa;font-size:13px;line-height:1.7}
+.welcome{
+  background:linear-gradient(135deg,#e8f5f7,#f0efff);
+  border:0;padding:23px;
+}
+.welcome h2{font-size:20px;margin-bottom:8px}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#f8f9fc;border-radius:12px;padding:14px}
+.stat span{font-size:12px;color:#929aaa}
+.stat strong{display:block;font-size:19px;margin-top:7px}
+button{
+  border:0;border-radius:12px;padding:12px 15px;
+  background:#e9f2f4;color:#456a73;font-weight:600;
+  font-size:14px;cursor:pointer;
+}
+button:active{opacity:.7}
+nav{
+  position:fixed;bottom:0;left:0;right:0;
+  background:#fff;border-top:1px solid #e8eaf0;
+  display:flex;justify-content:space-around;
+  padding:10px 2px calc(10px + env(safe-area-inset-bottom));
+}
+nav button{
+  background:transparent;color:#929aaa;
+  padding:7px 3px;font-size:11px;flex:1;
+}
+nav button.active{color:#4e8994}
+nav button span{display:block;font-size:20px;margin-bottom:4px}
+.page{display:none}
+.page.active{display:block}
+h3{font-size:15px;margin:0 0 8px}
+</style>
+</head>
+<body>
+
+<header>
+  <small>MY PERSONAL RECORD</small>
+  <h1>My Data</h1>
+  <p>お仕事と給与の記録を、ひとつに。</p>
+</header>
+
+<main>
+<section class="page active" id="home">
+  <div class="card welcome">
+    <h2>こんにちは ☺️</h2>
+    <p class="muted">My Dataへようこそ！<br>毎月の記録をここで管理しよう。</p>
+  </div>
+  <div class="card">
+    <h2>今月の記録</h2>
+    <div class="statgrid">
+      <div class="stat"><span>総支給額</span><strong>---</strong></div>
+      <div class="stat"><span>手取り額</span><strong>---</strong></div>
+      <div class="stat"><span>勤務時間</span><strong>---</strong></div>
+      <div class="stat"><span>有給残日数</span><strong>---</strong></div>
+    </div>
+    <p class="muted">給与明細を登録すると、ここに集計が表示されるよ。</p>
+  </div>
+  <div class="card">
+    <h2>最近の記録</h2>
+    <p class="muted">まだ記録はありません。</p>
+  </div>
+</section>
+
+<section class="page" id="payslips">
+  <div class="card">
+    <h2>給与明細</h2>
+    <p class="muted">給与明細の写真読み取りや、金額・勤怠の入力を管理する画面だよ。</p>
+    <button onclick="alert('給与明細の登録機能は次の段階で追加するよ！')">＋ 明細を登録</button>
+  </div>
+</section>
+
+<section class="page" id="leave">
+  <div class="card">
+    <h2>有給管理</h2>
+    <div class="statgrid">
+      <div class="stat"><span>現在の残日数</span><strong>---</strong></div>
+      <div class="stat"><span>次回付与予定</span><strong>---</strong></div>
+    </div>
+    <p class="muted">付与日・使用日・残日数を管理できるようにするよ。</p>
+  </div>
+</section>
+
+<section class="page" id="work">
+  <div class="card">
+    <h2>勤務記録</h2>
+    <p class="muted">出勤日数・勤務時間・残業時間・時給の変化などを管理するよ。</p>
+  </div>
+</section>
+
+<section class="page" id="settings">
+  <div class="card">
+    <h2>設定・分析</h2>
+    <h3>データ管理</h3>
+    <p class="muted">バックアップ・復元・データ保護の機能を追加予定。</p>
+    <p class="muted">※ 現段階では給与情報を入力しないでね。暗号化やロック機能はまだ未実装だよ。</p>
+  </div>
+  <div class="card">
+    <h2>My Dataについて</h2>
+    <p class="muted">Version 1.0<br>あなたのお仕事と給与の記録アプリ</p>
+  </div>
+</section>
+</main>
+
+<nav>
+  <button class="active" data-page="home"><span>⌂</span>ホーム</button>
+  <button data-page="payslips"><span>▤</span>給与明細</button>
+  <button data-page="leave"><span>▣</span>有給管理</button>
+  <button data-page="work"><span>◷</span>勤務記録</button>
+  <button data-page="settings"><span>⚙</span>設定</button>
+</nav>
+
+<script>
+const tabs=document.querySelectorAll('nav button');
+const pages=document.querySelectorAll('.page');
+tabs.forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    tabs.forEach(t=>t.classList.remove('active'));
+    pages.forEach(p=>p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(tab.dataset.page).classList.add('active');
+    window.scrollTo(0,0);
+  });
+});
+</script>
+</body>
+</html>
