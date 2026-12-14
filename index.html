@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7f7fb">
 <title>My Data</title>
-<!-- My Data v8.1: prioritize commonly filled payslip fields; preserve encrypted data format -->
+<!-- My Data v8.3: fold rarely used attendance shift-time fields inside attendance section; preserve encrypted data format -->
 <style>
 :root{--bg:#f7f7fb;--card:#fff;--ink:#242333;--muted:#77768a;--line:#e8e7ef;--accent:#7167d8;--accent2:#eeeaff;--danger:#b54747}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif}
@@ -117,20 +117,34 @@ function money(v){if(v===undefined||v===null||v==='')return '—';return Number(
 function showPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===id))}
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 const priorityFields=[
-{name:'勤怠',ids:['workDays','paidLeaveUsed','specialLeaveDays','leaveBalanceStart','regularHours','earlyHours','eveningHours','holidayHours','holidayEveningHours','lateNightHours','overtimeHours','lateNightOvertimeHours','totalHours']},
+{name:'勤怠',ids:['workDays','paidLeaveUsed','specialLeaveDays','leaveBalanceStart','regularHours','totalHours']},
 {name:'支給',ids:['basePaySubtotal','normalPay','qualificationAllowance','taxableCommute','nonTaxableCommute','otherPay','gross']},
 {name:'控除・手取り',ids:['healthInsurance','careInsurance','pension','employmentInsurance','incomeTax','residentTax','deductions','netPay']}
 ];
 function fieldMarkup(id,label){const decimal=['workDays','paidLeaveUsed','specialLeaveDays','leaveBalanceStart','regularHours','earlyHours','eveningHours','holidayHours','holidayEveningHours','lateNightHours','overtimeHours','lateNightOvertimeHours','totalHours','healthGrade','pensionGrade'];return '<div class="field"><label for="'+id+'">'+label+'</label><input id="'+id+'" inputmode="'+(decimal.includes(id)?'decimal':'numeric')+'" type="text" placeholder="未入力可"></div>'}
 function buildFields(){
  const all=new Map();groups.forEach(g=>g.fields.forEach(([id,label])=>all.set(id,label)));
- const priorityIds=new Set(priorityFields.flatMap(g=>g.ids));let html='<p class="primary-fields-note">明細に数字がある項目を中心に上へまとめたよ。該当しない欄は空欄のままで大丈夫。</p>';
- priorityFields.forEach(g=>{html+='<h3>'+g.name+'</h3><div class="grid">';g.ids.forEach(id=>{if(all.has(id))html+=fieldMarkup(id,all.get(id))});html+='</div>'});
- const rest=groups.map(g=>({name:g.name,fields:g.fields.filter(([id])=>!priorityIds.has(id))})).filter(g=>g.fields.length);
+ const priorityIds=new Set(priorityFields.flatMap(g=>g.ids));
+ const attendanceExtraIds=new Set(['earlyHours','eveningHours','holidayHours','holidayEveningHours','lateNightHours','overtimeHours','lateNightOvertimeHours']);
+ let html='<p class="primary-fields-note">明細に数字がある項目を中心に上へまとめたよ。該当しない欄は空欄のままで大丈夫。</p>';
+ priorityFields.forEach(g=>{
+  html+='<h3>'+g.name+'</h3><div class="grid">';
+  g.ids.forEach(id=>{if(all.has(id))html+=fieldMarkup(id,all.get(id))});
+  html+='</div>';
+  if(g.name==='勤怠'){
+   html+='<details class="more-fields"><summary>その他の勤怠項目を表示（7項目）</summary><div class="grid">';
+   groups.find(x=>x.name==='勤怠').fields.forEach(([id,label])=>{if(attendanceExtraIds.has(id))html+=fieldMarkup(id,label)});
+   html+='</div></details>';
+  }
+ });
+ const rest=groups.map(g=>({name:g.name,fields:g.fields.filter(([id])=>!priorityIds.has(id)&&!attendanceExtraIds.has(id))})).filter(g=>g.fields.length);
  const count=rest.reduce((n,g)=>n+g.fields.length,0);
- html+='<details class="more-fields"><summary>その他の項目を表示（'+count+'項目）</summary>';
- rest.forEach(g=>{html+='<h3>'+g.name+'</h3><div class="grid">';g.fields.forEach(([id,label])=>html+=fieldMarkup(id,label));html+='</div>'});
- html+='</details>';$('fieldsContainer').innerHTML=html;
+ if(count){
+  html+='<details class="more-fields"><summary>その他の給与・控除・単価項目を表示（'+count+'項目）</summary>';
+  rest.forEach(g=>{html+='<h3>'+g.name+'</h3><div class="grid">';g.fields.forEach(([id,label])=>html+=fieldMarkup(id,label));html+='</div>'});
+  html+='</details>';
+ }
+ $('fieldsContainer').innerHTML=html;
 }
 function clearEditor(){editingId=null;$('editorTitle').textContent='給与明細を追加';$('period').value=new Date().toISOString().slice(0,7);$('memo').value='';$('saveStatus').textContent='';groups.forEach(g=>g.fields.forEach(([id])=>$(id).value=''))}
 function openEditor(entry){buildFields();clearEditor();if(entry){editingId=entry.id;$('editorTitle').textContent='給与明細を編集';$('period').value=entry.period||'';$('memo').value=entry.memo||'';groups.forEach(g=>g.fields.forEach(([id])=>$(id).value=entry[id]??''))}updateNetPay();$('editor').classList.remove('hidden')}
