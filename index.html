@@ -1,507 +1,122 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f7f8fc">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f7fb">
 <title>My Data</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f7f8fc;color:#303746;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
-header{padding:24px 20px 15px}
-header small{color:#8992a3;font-size:11px;letter-spacing:1px}
-header h1{font-size:27px;margin:5px 0}
-header p{font-size:13px;color:#8992a3;margin:0}
-main{max-width:650px;margin:auto;padding:8px 15px 110px}
-.card{background:white;border:1px solid #e8eaf0;border-radius:17px;padding:18px;margin-bottom:14px}
-.card h2{font-size:17px;margin:0 0 14px}
-.muted{font-size:13px;color:#929aaa;line-height:1.7}
-.page{display:none}.page.active{display:block}
-.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.stat{background:#f8f9fc;border-radius:12px;padding:13px}
-.stat span{font-size:12px;color:#929aaa}
-.stat strong{display:block;font-size:18px;margin-top:6px;overflow-wrap:anywhere}
-.welcome{background:linear-gradient(135deg,#e8f5f7,#f0efff);border:0}
-input,textarea{width:100%;border:1px solid #dfe3eb;border-radius:10px;padding:12px;font-size:16px;background:#fff;color:#303746}
-textarea{min-height:65px;resize:vertical}
-.field{margin:13px 0}
-.field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
-button{border:0;border-radius:11px;padding:12px 15px;background:#e9f2f4;color:#456a73;font-size:14px;font-weight:600}
-button.primary{background:#548b96;color:white}
-button.danger{background:#fff0f0;color:#b45a5a}
-button:disabled{opacity:.5}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #e8eaf0;display:flex;justify-content:space-around;padding:9px 2px calc(9px + env(safe-area-inset-bottom))}
-nav button{background:transparent;color:#929aaa;flex:1;padding:7px 1px;font-size:11px}
-nav button.active{color:#4e8994}
-nav button span{display:block;font-size:20px;margin-bottom:4px}
-.notice{background:#fff8e9;border-radius:11px;padding:12px;color:#866c3e;font-size:12px;line-height:1.6}
-.entry{border-top:1px solid #edf0f4;padding:14px 0}
-.entry:first-child{border-top:0}
-.entry strong{font-size:16px}
-.amount{font-size:19px;font-weight:700;margin:7px 0}
-.hidden{display:none!important}
+:root{--bg:#f7f7fb;--card:#fff;--ink:#242333;--muted:#77768a;--line:#e8e7ef;--accent:#7167d8;--accent2:#eeeaff;--danger:#b54747}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif}
+header{padding:22px 18px 14px;background:var(--card);position:sticky;top:0;z-index:3;border-bottom:1px solid var(--line)}
+h1{font-size:23px;margin:0 0 4px}header p{margin:0;color:var(--muted);font-size:12px}
+main{max-width:760px;margin:auto;padding:16px 14px 100px}.tabs{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;justify-content:space-around;background:#fff;border-top:1px solid var(--line);padding:8px 3px calc(8px + env(safe-area-inset-bottom))}
+.tabs button{border:0;background:none;color:var(--muted);font-size:10px;padding:5px 2px;flex:1}.tabs button.active{color:var(--accent);font-weight:700}.tabs span{display:block;font-size:19px;margin-bottom:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 13px;box-shadow:0 2px 8px #29234a08}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:16px 0 8px;color:var(--accent)}
+p{line-height:1.6}.muted{color:var(--muted);font-size:12px}.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1}
+button,.button{border:0;border-radius:11px;padding:12px 14px;background:var(--accent);color:#fff;font-weight:650;font-size:14px;cursor:pointer}
+button.secondary{background:var(--accent2);color:var(--accent)}button.ghost{background:#f1f0f5;color:var(--ink)}button.danger{background:#fff0f0;color:var(--danger)}
+button:disabled{opacity:.45}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;background:#fff;color:var(--ink);font:inherit;font-size:14px}
+label{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}.field{margin-bottom:11px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.stat{background:#f6f4ff;border-radius:12px;padding:13px}.stat strong{display:block;font-size:21px;margin-top:4px}
+.hidden{display:none!important}.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.itemtop{display:flex;justify-content:space-between;gap:8px;align-items:center}.amount{font-weight:700;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;border-radius:99px;padding:4px 8px;background:#f0eff7;color:var(--muted);font-size:11px}
+.notice{padding:12px;border-radius:11px;background:#fff8e8;color:#72551d;font-size:12px;line-height:1.6}
+#lockScreen{max-width:420px;margin:35px auto}.empty{text-align:center;color:var(--muted);padding:24px 8px}
+@media(max-width:420px){.grid{grid-template-columns:1fr 1fr}.card{padding:14px}}
 </style>
 </head>
 <body>
-<header>
-<small>MY PERSONAL RECORD</small>
-<h1>My Data</h1>
-<p>お仕事と給与の記録を、ひとつに。</p>
-</header>
-
+<header><h1>My Data</h1><p>自分の記録を、ひとつに。</p></header>
 <main>
-<section class="page active" id="home">
-<div class="card welcome">
-<h2>こんにちは ☺️</h2>
-<p class="muted">毎月の給与と勤務記録を管理しよう。</p>
-</div>
-<div class="card">
-<h2>給与の記録</h2>
-<div class="statgrid">
-<div class="stat"><span>登録明細数</span><strong id="homeCount">0件</strong></div>
-<div class="stat"><span>最新の手取り額</span><strong id="homeNet">---</strong></div>
-</div>
-</div>
-<div class="card">
-<h2>データの保護</h2>
-<p class="muted" id="vaultStatus">まだ保管庫は開いていません。</p>
-</div>
+<section id="lockScreen" class="card">
+<h2>🔒 My Dataを開く</h2>
+<p class="muted">データはこの端末のブラウザ内に暗号化して保存されます。パスワードは忘れないように保管してね。</p>
+<div class="field"><label for="password">パスワード</label><input id="password" type="password" autocomplete="current-password" placeholder="パスワードを入力"></div>
+<div id="firstHint" class="notice hidden">初回利用です。新しいパスワードを設定してね。</div>
+<p id="lockError" class="muted"></p><button id="unlock" style="width:100%">開く</button>
 </section>
-
-<section class="page" id="payslips">
-<div class="card">
-<h2>給与明細</h2>
-<p class="muted">給与明細の情報を登録・編集できるよ。</p>
-<button class="primary" id="newEntry">＋ 明細を登録</button>
-</div>
-
-<div class="card hidden" id="editor">
-<h2 id="editorTitle">新しい給与明細</h2>
-<div class="field"><label>対象年月</label><input type="month" id="month"></div>
-<div class="field"><label>給与支給日</label><input type="date" id="payDate"></div>
-<div class="field"><label>総支給額（円）</label><input type="number" id="gross" min="0" step="1"></div>
-<div class="field"><label>控除額合計（円）</label><input type="number" id="deductions" min="0" step="1"></div>
-<div class="field"><label>差引支給額・手取り（円）</label><input type="number" id="net" min="0" step="1"></div>
-<div class="field"><label>メモ</label><textarea id="memo" placeholder="自由にメモできるよ"></textarea></div>
-<div class="actions">
-<button class="primary" id="saveEntry">保存する</button>
-<button id="cancelEntry">キャンセル</button>
-</div>
-</div>
-
-<div class="card">
-<h2>登録済みの明細</h2>
-<div id="entryList"><p class="muted">保管庫を開くと明細が表示されるよ。</p></div>
-</div>
+<div id="app" class="hidden">
+<section id="homePage" class="page">
+<div class="card"><h2>ホーム</h2><p class="muted">記録を確認したり、新しいデータを追加できるよ。</p>
+<div class="grid">
+<div class="stat"><span class="muted">登録した給与明細</span><strong id="homePayslips">0件</strong></div>
+<div class="stat"><span class="muted">有給残日数</span><strong id="homeLeave">—</strong></div>
+</div></div>
+<div class="card"><h2>最近の給与明細</h2><div id="recentPayslips" class="empty">まだ明細はありません</div></div>
+<div class="card"><h2>データについて</h2><p class="muted">このアプリはブラウザ内でデータを暗号化して保存します。ブラウザのデータ削除や端末変更に備えて、設定から定期的にバックアップを取ってね。</p></div>
 </section>
-
-<section class="page" id="leave">
-<div class="card">
-<h2>有給管理</h2>
-<p class="muted">付与日・使用日・残日数の管理機能を追加予定だよ。</p>
-</div>
+<section id="payslipsPage" class="page hidden">
+<div class="card"><div class="itemtop"><h2>給与明細</h2><button id="newEntry">＋ 明細を追加</button></div><div id="payslipList" class="empty">まだ明細はありません</div></div>
+<div id="editor" class="card hidden"><h2 id="editorTitle">給与明細を追加</h2><div class="field"><label>対象年月</label><input id="period" type="month"></div>
+<div id="fieldsContainer"></div>
+<div class="field"><label>メモ</label><textarea id="memo" rows="2" placeholder="必要なメモ"></textarea></div>
+<div class="row"><button id="saveEntry">保存する</button><button id="cancelEntry" class="secondary">キャンセル</button></div></div>
 </section>
-
-<section class="page" id="work">
-<div class="card">
-<h2>勤務記録</h2>
-<p class="muted">勤務日数・勤務時間・残業時間・時給の履歴を管理するよ。</p>
-</div>
+<section id="leavePage" class="page hidden">
+<div class="card"><h2>有給管理</h2><div class="grid"><div class="field"><label>現在の有給残日数</label><input id="leaveBalance" type="number" step="0.5" placeholder="例：12.5"></div><div class="field"><label>次回付与予定日</label><input id="leaveGrantDate" type="date"></div></div><button id="saveLeave">保存する</button></div>
+<div class="card"><h2>有給の取得記録</h2><div class="grid"><div class="field"><label>取得日</label><input id="leaveDate" type="date"></div><div class="field"><label>取得日数</label><input id="leaveDays" type="number" step="0.5" value="1"></div></div><div class="field"><label>メモ</label><input id="leaveMemo" placeholder="任意"></div><button id="addLeave">取得を記録</button><div id="leaveList"></div></div>
 </section>
-
-<section class="page" id="settings">
-<div class="card">
-<h2>データ保護・暗号化</h2>
-<p class="muted">データはこの端末のブラウザ内で暗号化して保管するよ。パスワードはサーバーに送信しない設計だよ。</p>
-<div class="notice">
-パスワードを忘れるとデータを復号できなくなるよ。必ず安全な場所に保管してね。
-</div>
-<div class="field">
-<label>保管庫のパスワード</label>
-<input id="password" type="password" autocomplete="new-password" placeholder="12文字以上">
-</div>
-<div class="field">
-<label>初回のみ：パスワード確認</label>
-<input id="password2" type="password" autocomplete="new-password" placeholder="同じパスワードを入力">
-</div>
-<div class="actions">
-<button class="primary" id="unlock">保管庫を開く・作成</button>
-<button id="lock">ロックする</button>
-</div>
-<p class="muted" id="lockMessage">保管庫はロック中です。</p>
-</div>
-
-<div class="card">
-<h2>バックアップ・復元</h2>
-<p class="muted">暗号化したデータをファイルとして保存できるよ。</p>
-<div class="notice">
-バックアップファイルも暗号化された状態だよ。復元には保管庫のパスワードが必要だよ。ファイルとパスワードは別々の場所に保管してね。
-</div>
-<div class="actions">
-<button class="primary" id="exportBackup">バックアップを作成</button>
-<button id="importBackup">バックアップから復元</button>
-</div>
-<input type="file" id="backupFile" accept=".json,application/json" class="hidden">
-<p class="muted" id="backupMessage"></p>
-</div>
+<section id="workPage" class="page hidden">
+<div class="card"><h2>勤務記録</h2><div class="grid"><div class="field"><label>日付</label><input id="workDate" type="date"></div><div class="field"><label>勤務時間（時間）</label><input id="workHours" type="number" step="0.25" placeholder="例：8"></div></div><div class="field"><label>内容・メモ</label><textarea id="workMemo" rows="2"></textarea></div><button id="addWork">勤務を記録</button></div>
+<div class="card"><h2>記録一覧</h2><div id="workList" class="empty">まだ記録はありません</div></div>
 </section>
+<section id="settingsPage" class="page hidden">
+<div class="card"><h2>設定・バックアップ</h2><p class="muted">バックアップファイルは暗号化された状態で保存されます。復元にはこのアプリで設定したパスワードが必要です。</p><div class="row"><button id="backup">バックアップを作成</button><button id="restoreButton" class="secondary">バックアップを復元</button></div><input id="restoreFile" type="file" accept=".json,application/json" class="hidden"></div>
+<div class="card"><h2>セキュリティ</h2><button id="lock" class="secondary">ロックする</button><p class="muted">共有端末では使用後にロックしてね。</p></div>
+<div class="card"><h2>データについて</h2><p class="muted">給与・勤務情報は機微な個人情報です。パスワードを他人と共有せず、バックアップファイルも安全な場所に保管してね。</p></div>
+</section>
+</div>
 </main>
-
-<nav>
-<button class="active" data-page="home"><span>⌂</span>ホーム</button>
-<button data-page="payslips"><span>▤</span>給与明細</button>
-<button data-page="leave"><span>▣</span>有給管理</button>
-<button data-page="work"><span>◷</span>勤務記録</button>
-<button data-page="settings"><span>⚙</span>設定</button>
+<nav class="tabs hidden" id="tabs">
+<button data-page="homePage" class="active"><span>⌂</span>ホーム</button><button data-page="payslipsPage"><span>▤</span>給与明細</button><button data-page="leavePage"><span>◷</span>有給管理</button><button data-page="workPage"><span>✓</span>勤務記録</button><button data-page="settingsPage"><span>⚙</span>設定</button>
 </nav>
-
 <script>
-'use strict';
-
-const KEY='mydata_encrypted_v1';
-let records=[];
-let cryptoKey=null;
-let editingId=null;
-
 const $=id=>document.getElementById(id);
-const encoder=new TextEncoder();
-const decoder=new TextDecoder();
-
-function bytesToBase64(bytes){
- const array=new Uint8Array(bytes);
- let binary='';
- for(let i=0;i<array.length;i+=0x8000){
-  binary+=String.fromCharCode(...array.subarray(i,i+0x8000));
- }
- return btoa(binary);
-}
-
-function base64ToBytes(str){
- const binary=atob(str);
- const result=new Uint8Array(binary.length);
- for(let i=0;i<binary.length;i++){
-  result[i]=binary.charCodeAt(i);
- }
- return result;
-}
-
-function readVault(){
- const raw=localStorage.getItem(KEY);
- if(!raw)return null;
- const saved=JSON.parse(raw);
- if(!saved||saved.version!==1||!saved.salt)throw new Error('バックアップデータが不正です。');
- return saved;
-}
-
-async function deriveKey(password,salt){
- const material=await crypto.subtle.importKey(
-  'raw',encoder.encode(password),'PBKDF2',false,['deriveKey']
- );
- return crypto.subtle.deriveKey(
-  {name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},
-  material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']
- );
-}
-
-async function encryptData(){
- if(!cryptoKey)throw new Error('保管庫がロックされています。');
- const old=readVault();
- if(!old)throw new Error('保管庫が見つかりません。');
- const iv=crypto.getRandomValues(new Uint8Array(12));
- const encrypted=await crypto.subtle.encrypt(
-  {name:'AES-GCM',iv},cryptoKey,
-  encoder.encode(JSON.stringify(records))
- );
- const data={
-  version:1,
-  salt:old.salt,
-  iv:bytesToBase64(iv),
-  data:bytesToBase64(encrypted)
- };
- localStorage.setItem(KEY,JSON.stringify(data));
-}
-
-function validateRecords(value){
- if(!Array.isArray(value))return false;
- return value.every(r=>
-  r&&typeof r==='object'&&
-  typeof r.id==='string'&&
-  typeof r.month==='string'&&
-  typeof r.payDate==='string'&&
-  Number.isFinite(Number(r.gross))&&
-  Number.isFinite(Number(r.deductions))&&
-  Number.isFinite(Number(r.net))&&
-  typeof r.memo==='string'
- );
-}
-
-async function unlockVault(){
- const password=$('password').value;
- if(password.length<12){
-  alert('パスワードは12文字以上にしてね。');
-  return;
- }
- if(!window.crypto?.subtle){
-  alert('このブラウザでは暗号化機能を利用できないよ。');
-  return;
- }
- try{
-  const saved=readVault();
-  if(!saved){
-   if(password!==$('password2').value){
-    alert('確認用パスワードが一致しないよ。');
-    return;
-   }
-   const salt=crypto.getRandomValues(new Uint8Array(16));
-   cryptoKey=await deriveKey(password,salt);
-   localStorage.setItem(KEY,JSON.stringify({
-    version:1,
-    salt:bytesToBase64(salt),
-    iv:'',
-    data:''
-   }));
-   records=[];
-  }else{
-   if(!saved.data||!saved.iv){
-    throw new Error('保存データがありません。');
-   }
-   const key=await deriveKey(password,base64ToBytes(saved.salt));
-   const decrypted=await crypto.subtle.decrypt(
-    {name:'AES-GCM',iv:base64ToBytes(saved.iv)},
-    key,base64ToBytes(saved.data)
-   );
-   const loaded=JSON.parse(decoder.decode(decrypted));
-   if(!validateRecords(loaded))throw new Error('保存データの形式が正しくありません。');
-   cryptoKey=key;
-   records=loaded;
-  }
-  $('password').value='';
-  $('password2').value='';
-  $('lockMessage').textContent='保管庫を開いています。';
-  $('vaultStatus').textContent='暗号化された保管庫が開いています。';
-  render();
-  alert('保管庫を開いたよ！');
- }catch(e){
-  cryptoKey=null;
-  records=[];
-  render();
-  alert(e.message==='保存データがありません。'?e.message:'開けなかったよ。パスワードや保存データを確認してね。');
- }
-}
-
-function lockVault(){
- cryptoKey=null;
- records=[];
- editingId=null;
- $('lockMessage').textContent='保管庫はロック中です。';
- $('vaultStatus').textContent='保管庫はロック中です。';
- $('password').value='';
- $('password2').value='';
- $('entryList').innerHTML='<p class="muted">保管庫を開くと明細が表示されるよ。</p>';
- $('homeCount').textContent='---';
- $('homeNet').textContent='---';
- $('editor').classList.add('hidden');
- render();
-}
-
-function render(){
- if(!cryptoKey){
-  $('homeCount').textContent='---';
-  $('homeNet').textContent='---';
-  $('entryList').innerHTML='<p class="muted">保管庫を開くと明細が表示されるよ。</p>';
-  return;
- }
- $('homeCount').textContent=records.length+'件';
- const latest=[...records].sort((a,b)=>(b.month||'').localeCompare(a.month||''))[0];
- $('homeNet').textContent=latest?Number(latest.net||0).toLocaleString()+'円':'---';
-
- if(!records.length){
-  $('entryList').innerHTML='<p class="muted">まだ明細はありません。</p>';
-  return;
- }
- $('entryList').innerHTML='';
- [...records].sort((a,b)=>(b.month||'').localeCompare(a.month||'')).forEach(r=>{
-  const item=document.createElement('div');
-  item.className='entry';
-  const title=document.createElement('strong');
-  title.textContent=r.month||'年月未設定';
-  const amount=document.createElement('div');
-  amount.className='amount';
-  amount.textContent='手取り '+Number(r.net||0).toLocaleString()+'円';
-  const details=document.createElement('p');
-  details.className='muted';
-  details.textContent='総支給 '+Number(r.gross||0).toLocaleString()+'円 ／ 控除 '+Number(r.deductions||0).toLocaleString()+'円';
-  const buttons=document.createElement('div');
-  buttons.className='actions';
-  const edit=document.createElement('button');
-  edit.textContent='編集';
-  edit.onclick=()=>editEntry(r.id);
-  const del=document.createElement('button');
-  del.textContent='削除';
-  del.className='danger';
-  del.onclick=()=>deleteEntry(r.id);
-  buttons.append(edit,del);
-  item.append(title,amount,details,buttons);
-  $('entryList').append(item);
- });
-}
-
-function openEditor(){
- if(!cryptoKey){alert('先に設定から保管庫を開いてね。');return;}
- editingId=null;
- $('editorTitle').textContent='新しい給与明細';
- ['month','payDate','gross','deductions','net','memo'].forEach(id=>$(id).value='');
- $('editor').classList.remove('hidden');
-}
-
-function editEntry(id){
- const r=records.find(x=>x.id===id);
- if(!r)return;
- editingId=id;
- $('editorTitle').textContent='給与明細を編集';
- ['month','payDate','gross','deductions','net','memo'].forEach(k=>$(k).value=r[k]??'');
- $('editor').classList.remove('hidden');
- window.scrollTo(0,0);
-}
-
-async function saveEntry(){
- if(!cryptoKey){alert('保管庫がロックされています。');return;}
- const month=$('month').value;
- if(!month){alert('対象年月を入力してね。');return;}
- const entry={
-  id:editingId||crypto.randomUUID(),
-  month,
-  payDate:$('payDate').value,
-  gross:Number($('gross').value||0),
-  deductions:Number($('deductions').value||0),
-  net:Number($('net').value||0),
-  memo:$('memo').value
- };
- const index=records.findIndex(r=>r.id===entry.id);
- const previous=records.slice();
- if(index>=0)records[index]=entry;
- else records.push(entry);
- try{
-  await encryptData();
-  $('editor').classList.add('hidden');
-  render();
-  alert('暗号化して保存したよ！');
- }catch(e){
-  records=previous;
-  alert('保存できなかったよ。入力内容を確認してね。');
- }
-}
-
-async function deleteEntry(id){
- if(!cryptoKey)return;
- if(!confirm('この明細を削除する？'))return;
- const previous=records.slice();
- records=records.filter(r=>r.id!==id);
- try{
-  await encryptData();
-  render();
- }catch(e){
-  records=previous;
-  alert('削除を保存できなかったよ。');
-  render();
- }
-}
-
-function exportBackup(){
- if(!cryptoKey){
-  alert('先に保管庫を開いてね。');
-  return;
- }
- try{
-  const saved=readVault();
-  if(!saved||!saved.data){
-   alert('保存済みのデータがないよ。先に給与明細を保存してね。');
-   return;
-  }
-  const blob=new Blob([JSON.stringify(saved,null,2)],{type:'application/json'});
-  const url=URL.createObjectURL(blob);
-  const link=document.createElement('a');
-  const date=new Date().toISOString().slice(0,10);
-  link.href=url;
-  link.download='MyData-backup-'+date+'.json';
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-  $('backupMessage').textContent='暗号化バックアップを作成したよ。安全な場所に保存してね。';
- }catch(e){
-  alert('バックアップを作成できなかったよ。');
- }
-}
-
-function openBackupPicker(){
- $('backupFile').value='';
- $('backupFile').click();
-}
-
-async function importBackup(file){
- if(!file)return;
- const password=$('password').value;
- if(password.length<12){
-  alert('設定欄に保管庫のパスワードを12文字以上で入力してから復元してね。');
-  return;
- }
- try{
-  const text=await file.text();
-  if(text.length>10*1024*1024)throw new Error('ファイルが大きすぎます。');
-  const backup=JSON.parse(text);
-  if(!backup||backup.version!==1||!backup.salt||!backup.iv||!backup.data){
-   throw new Error('バックアップファイルの形式が正しくありません。');
-  }
-  const key=await deriveKey(password,base64ToBytes(backup.salt));
-  const decrypted=await crypto.subtle.decrypt(
-   {name:'AES-GCM',iv:base64ToBytes(backup.iv)},
-   key,base64ToBytes(backup.data)
-  );
-  const restored=JSON.parse(decoder.decode(decrypted));
-  if(!validateRecords(restored)){
-   throw new Error('バックアップの内容が正しくありません。');
-  }
-  if(!confirm('現在の保管庫のデータを、バックアップの内容に置き換えるよ。続ける？')){
-   return;
-  }
-  localStorage.setItem(KEY,JSON.stringify(backup));
-  cryptoKey=key;
-  records=restored;
-  $('password').value='';
-  $('password2').value='';
-  $('lockMessage').textContent='保管庫を開いています。';
-  $('vaultStatus').textContent='暗号化された保管庫が開いています。';
-  $('backupMessage').textContent='バックアップから復元できたよ！';
-  render();
-  alert('バックアップを復元したよ！');
- }catch(e){
-  alert('復元できなかったよ。ファイルとパスワードを確認してね。');
- }
-}
-
-document.querySelectorAll('nav button').forEach(tab=>{
- tab.addEventListener('click',()=>{
-  document.querySelectorAll('nav button').forEach(t=>t.classList.remove('active'));
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  tab.classList.add('active');
-  $(tab.dataset.page).classList.add('active');
-  window.scrollTo(0,0);
- });
-});
-
-$('newEntry').onclick=openEditor;
-$('cancelEntry').onclick=()=>$('editor').classList.add('hidden');
-$('saveEntry').onclick=saveEntry;
-$('unlock').onclick=unlockVault;
-$('lock').onclick=lockVault;
-$('exportBackup').onclick=exportBackup;
-$('importBackup').onclick=openBackupPicker;
-$('backupFile').addEventListener('change',e=>importBackup(e.target.files[0]));
-
-render();
+const STORAGE_KEY='mydata_encrypted_v1';
+const enc=new TextEncoder(),dec=new TextDecoder();
+let vault=null, data={payslips:[],leave:{balance:'',grantDate:'',records:[]},work:[]}, editingId=null;
+const groups=[
+{name:'勤怠',fields:[['workDays','出勤日数'],['paidLeaveUsed','有給使用日数'],['specialLeaveDays','特別休暇日数'],['leaveBalanceStart','月初有給残日数'],['regularHours','通常勤務時間'],['earlyHours','早朝勤務時間'],['eveningHours','夕方勤務時間'],['holidayHours','休日勤務時間'],['holidayEveningHours','休日夕方勤務時間'],['lateNightHours','深夜勤務時間'],['overtimeHours','時間外勤務時間'],['lateNightOvertimeHours','深夜時間外勤務時間'],['totalHours','総勤務時間']]},
+{name:'支給',fields:[['normalPay','通常勤務賃金'],['earlyPay','早朝手当'],['eveningPay','夕方手当'],['holidayPay','休日手当'],['holidayEveningPay','休日夕方手当'],['leaveDailyPay','有給日額賃金'],['premiumPay','加算・割増賃金'],['managerAllowance','管理薬剤師手当'],['qualificationAllowance','資格手当'],['basePaySubtotal','基本給小計'],['deepNightAllowance','深夜手当'],['overtimeAllowance','時間外手当'],['lateNightOvertimeAllowance','深夜時間外手当'],['nightExtraSubtotal','深夜・時間外小計'],['taxableCommute','課税通勤費'],['nonTaxableCommute','非課税通勤費'],['commuteSubtotal','通勤費小計'],['adjustmentPay','調整給'],['correctionPay','訂正支給'],['systemAdjustment','システム移行調整手当Ⅰ'],['otherPay','その他支給'],['otherAllowanceSubtotal','その他手当小計'],['baseOutsideAllowanceSubtotal','基礎外手当小計'],['baseOutsidePayTotal','基礎外支給合計'],['bonus','賞与'],['otherTaxable','その他課税'],['taxableExternalSubtotal','課税対象外部小計'],['leaveCompensation','休業補償'],['otherNonTaxable','その他非課税'],['nonTaxableExternalSubtotal','非課税対象外部小計'],['externalPaymentTotal','外部支給合計'],['gross','総支給額']]},
+{name:'控除',fields:[['healthGrade','健康保険等級'],['healthInsurance','健康保険料'],['careInsurance','介護保険料'],['pensionGrade','厚生年金等級'],['pension','厚生年金保険料'],['employmentInsurance','雇用保険料'],['specialInsurance','特別保険料'],['socialInsuranceSubtotal','社会保険料小計'],['taxCategory','税区分'],['incomeTax','所得税'],['residentTax','住民税'],['taxSubtotal','税金小計'],['unionFee','組合費'],['trainingFee','資格研修費'],['rewardDeduction','報奨金控除'],['adjustmentDeduction','調整控除'],['correctionDeduction','訂正控除'],['otherDeductionSubtotal','その他控除小計'],['yearEndCollection','年末調整徴収'],['yearEndRefund','年末調整還付'],['settlement','過不足精算'],['deductions','控除合計']]},
+{name:'単価',fields:[['baseHourlyRate','基本時給'],['earlyRate','早朝時給'],['eveningRate','夕方時給'],['holidayRate','休日時給'],['holidayEveningRate','休日夕方時給'],['premiumRate','割増時給'],['leaveDailyRate','有給日額単価']]}
+];
+function blankData(){return {payslips:[],leave:{balance:'',grantDate:'',records:[]},work:[]}}
+function b64(bytes){let s='';bytes.forEach(x=>s+=String.fromCharCode(x));return btoa(s)}
+function un64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+async function derive(pass,salt){const base=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function encryptObject(obj,pass,saltBytes){const salt=saltBytes||crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await derive(pass,salt);const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(obj)));return {salt:b64(salt),iv:b64(iv),data:b64(new Uint8Array(cipher))}}
+async function decryptObject(box,pass){const key=await derive(pass,un64(box.salt));const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(box.iv)},key,un64(box.data));return JSON.parse(dec.decode(plain))}
+function showApp(){ $('lockScreen').classList.add('hidden');$('app').classList.remove('hidden');$('tabs').classList.remove('hidden');renderAll(); }
+async function unlockVault(){const pass=$('password').value;if(!pass){$('lockError').textContent='パスワードを入力してね。';return}const raw=localStorage.getItem(STORAGE_KEY);
+try{if(raw){vault=JSON.parse(raw);data=await decryptObject(vault,pass)}else{if(pass.length<10){$('lockError').textContent='初回パスワードは10文字以上にしてね。';return}data=blankData();vault=await encryptObject(data,pass);localStorage.setItem(STORAGE_KEY,JSON.stringify(vault))} $('lockError').textContent='';$('password').value='';showApp()}catch(e){$('lockError').textContent='パスワードが違うか、データを読み取れませんでした。'}}
+async function persist(){vault=await encryptObject(data,$('password').value||window.__myPass||'',un64(vault.salt));localStorage.setItem(STORAGE_KEY,JSON.stringify(vault))}
+let activePass='';
+async function saveData(){vault=await encryptObject(data,activePass,un64(vault.salt));localStorage.setItem(STORAGE_KEY,JSON.stringify(vault))}
+async function openVault(){const pass=$('password').value;if(!pass){$('lockError').textContent='パスワードを入力してね。';return}const raw=localStorage.getItem(STORAGE_KEY);try{if(raw){vault=JSON.parse(raw);data=await decryptObject(vault,pass)}else{if(pass.length<10){$('lockError').textContent='初回パスワードは10文字以上にしてね。';return}data=blankData();vault=await encryptObject(data,pass);localStorage.setItem(STORAGE_KEY,JSON.stringify(vault))}activePass=pass;$('lockError').textContent='';$('password').value='';showApp()}catch(e){$('lockError').textContent='パスワードが違うか、データを読み取れませんでした。'}}
+function money(v){if(v===undefined||v===null||v==='')return '—';return Number(v).toLocaleString('ja-JP')+'円'}
+function showPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===id))}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function buildFields(){let html='';groups.forEach(g=>{html+='<h3>'+g.name+'</h3><div class="grid">';g.fields.forEach(([id,label])=>{html+='<div class="field"><label for="'+id+'">'+label+'</label><input id="'+id+'" inputmode="'+(id.toLowerCase().includes('hours')||id.toLowerCase().includes('days')||id.toLowerCase().includes('grade')?'decimal':'numeric')+'" type="text" placeholder="未入力可"></div>'});html+='</div>'});$('fieldsContainer').innerHTML=html}
+function clearEditor(){editingId=null;$('editorTitle').textContent='給与明細を追加';$('period').value=new Date().toISOString().slice(0,7);$('memo').value='';groups.forEach(g=>g.fields.forEach(([id])=>$(id).value=''))}
+function openEditor(entry){buildFields();clearEditor();if(entry){editingId=entry.id;$('editorTitle').textContent='給与明細を編集';$('period').value=entry.period||'';$('memo').value=entry.memo||'';groups.forEach(g=>g.fields.forEach(([id])=>$(id).value=entry[id]??''))}$('editor').classList.remove('hidden')}
+function saveEntry(){const entry={id:editingId||crypto.randomUUID(),period:$('period').value,memo:$('memo').value};groups.forEach(g=>g.fields.forEach(([id])=>entry[id]=$(id).value.trim()));const idx=data.payslips.findIndex(x=>x.id===entry.id);if(idx>=0)data.payslips[idx]=entry;else data.payslips.push(entry);data.payslips.sort((a,b)=>(b.period||'').localeCompare(a.period||''));saveData().then(()=>{ $('editor').classList.add('hidden');renderAll()})}
+function renderPayslips(){const list=$('payslipList');if(!data.payslips.length){list.className='empty';list.textContent='まだ明細はありません';return}list.className='';list.innerHTML=data.payslips.map(x=>`<div class="item"><div class="itemtop"><div><b>${x.period||'年月未設定'}</b><div class="muted">総支給 ${money(x.gross)} ・ 控除 ${money(x.deductions)}</div></div><div class="row" style="flex:0 0 auto"><button class="secondary" data-edit="${x.id}">編集</button><button class="danger" data-delete="${x.id}">削除</button></div></div></div>`).join('');list.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openEditor(data.payslips.find(x=>x.id===b.dataset.edit)));list.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{if(confirm('この給与明細を削除する？')){data.payslips=data.payslips.filter(x=>x.id!==b.dataset.delete);saveData().then(renderAll)}})}
+function renderLeave(){ $('leaveBalance').value=data.leave.balance??'';$('leaveGrantDate').value=data.leave.grantDate??'';const el=$('leaveList');if(!data.leave.records.length){el.innerHTML='<div class="empty">取得記録はありません</div>';return}el.innerHTML=data.leave.records.map((x,i)=>`<div class="item itemtop"><span>${x.date}　${x.days}日 <small class="muted">${x.memo||''}</small></span><button class="danger" data-leave="${i}">削除</button></div>`).join('');el.querySelectorAll('[data-leave]').forEach(b=>b.onclick=()=>{data.leave.records.splice(Number(b.dataset.leave),1);saveData().then(renderAll)})}
+function renderWork(){const el=$('workList');if(!data.work.length){el.className='empty';el.textContent='まだ記録はありません';return}el.className='';el.innerHTML=data.work.map((x,i)=>`<div class="item itemtop"><span><b>${x.date}</b>　${x.hours||'—'}時間<div class="muted">${x.memo||''}</div></span><button class="danger" data-work="${i}">削除</button></div>`).join('');el.querySelectorAll('[data-work]').forEach(b=>b.onclick=()=>{data.work.splice(Number(b.dataset.work),1);saveData().then(renderAll)})}
+function renderAll(){renderPayslips();renderLeave();renderWork();$('homePayslips').textContent=data.payslips.length+'件';$('homeLeave').textContent=data.leave.balance===''?'—':data.leave.balance+'日';const recent=$('recentPayslips');recent.innerHTML=data.payslips.length?data.payslips.slice(0,3).map(x=>`<div class="item itemtop"><b>${x.period}</b><span class="amount">${money(x.gross)}</span></div>`).join(''):'<div class="empty">まだ明細はありません</div>'}
+$('unlock').onclick=openVault;$('newEntry').onclick=()=>openEditor();$('cancelEntry').onclick=()=>$('editor').classList.add('hidden');$('saveEntry').onclick=saveEntry;
+$('saveLeave').onclick=()=>{data.leave.balance=$('leaveBalance').value;data.leave.grantDate=$('leaveGrantDate').value;saveData().then(renderAll)};
+$('addLeave').onclick=()=>{if(!$('leaveDate').value||!$('leaveDays').value)return alert('取得日と日数を入力してね');data.leave.records.unshift({date:$('leaveDate').value,days:$('leaveDays').value,memo:$('leaveMemo').value});saveData().then(()=>{$('leaveMemo').value='';renderAll()})};
+$('addWork').onclick=()=>{if(!$('workDate').value)return alert('日付を入力してね');data.work.unshift({date:$('workDate').value,hours:$('workHours').value,memo:$('workMemo').value});saveData().then(()=>{$('workMemo').value='';renderAll()})};
+$('backup').onclick=()=>{const blob=new Blob([JSON.stringify({format:'MyDataEncryptedBackup',version:1,box:vault},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mydata-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)};
+$('restoreButton').onclick=()=>$('restoreFile').click();
+$('restoreFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const obj=JSON.parse(await file.text());const box=obj.box||obj;if(!box.salt||!box.iv||!box.data)throw new Error('形式');const pass=prompt('バックアップのパスワードを入力してね');if(!pass)return;const restored=await decryptObject(box,pass);if(!restored||!Array.isArray(restored.payslips))throw new Error('データ');if(confirm('現在のデータをバックアップの内容に置き換える？')){data=restored;activePass=pass;vault=box;localStorage.setItem(STORAGE_KEY,JSON.stringify(vault));renderAll();alert('復元できたよ！')}}catch(err){alert('復元できませんでした。ファイルまたはパスワードを確認してね。')}e.target.value=''};
+$('lock').onclick=()=>{data=blankData();vault=null;activePass='';$('app').classList.add('hidden');$('tabs').classList.add('hidden');$('lockScreen').classList.remove('hidden');$('password').value='';showPage('homePage')};
 </script>
-</body>
-</html>
+</body></html>
