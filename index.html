@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7f7fb">
 <title>My Data</title>
+<!-- My Data v7: on-device payslip photo OCR prototype -->
 <style>
 :root{--bg:#f7f7fb;--card:#fff;--ink:#242333;--muted:#77768a;--line:#e8e7ef;--accent:#7167d8;--accent2:#eeeaff;--danger:#b54747}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif}
@@ -27,6 +28,7 @@ label{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}.field{marg
 .pill{display:inline-block;border-radius:99px;padding:4px 8px;background:#f0eff7;color:var(--muted);font-size:11px}
 .notice{padding:12px;border-radius:11px;background:#fff8e8;color:#72551d;font-size:12px;line-height:1.6}
 #lockScreen{max-width:420px;margin:35px auto}.empty{text-align:center;color:var(--muted);padding:24px 8px}
+.ocr-panel{background:#faf9ff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}.ocr-preview{display:block;max-width:100%;max-height:360px;object-fit:contain;margin:10px auto;border-radius:8px}.ocr-status{font-size:12px;color:var(--muted);min-height:1.5em}.ocr-text{min-height:120px;font-size:12px;white-space:pre-wrap}
 @media(max-width:420px){.grid{grid-template-columns:1fr 1fr}.card{padding:14px}}
 </style>
 </head>
@@ -54,6 +56,15 @@ label{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}.field{marg
 <section id="payslipsPage" class="page hidden">
 <div class="card"><div class="itemtop"><h2>給与明細</h2><button id="newEntry">＋ 明細を追加</button></div><div id="payslipList" class="empty">まだ明細はありません</div></div>
 <div id="editor" class="card hidden"><h2 id="editorTitle">給与明細を追加</h2><div class="field"><label>対象年月</label><input id="period" type="month"></div>
+<div class="ocr-panel">
+<strong>📷 給与明細を写真から読み取る</strong>
+<p class="muted">写真はこの端末の中で読み取るよ。読み取った内容は自動保存されないので、確認・修正してから「保存する」を押してね。</p>
+<div class="field"><label for="payslipPhoto">給与明細の写真を選択</label><input id="payslipPhoto" type="file" accept="image/*" capture="environment"></div>
+<img id="payslipPreview" class="ocr-preview hidden" alt="選択した給与明細のプレビュー">
+<button id="readPayslipPhoto" type="button" class="secondary" disabled>写真を読み取る</button>
+<div id="ocrStatus" class="ocr-status" role="status" aria-live="polite"></div>
+<details><summary class="muted">読み取った文字を確認</summary><textarea id="ocrRawText" class="ocr-text" rows="7" placeholder="読み取り結果がここに表示されるよ"></textarea></details>
+</div>
 <div id="fieldsContainer"></div>
 <div class="field"><label>メモ</label><textarea id="memo" rows="2" placeholder="必要なメモ"></textarea></div>
 <div class="row"><button id="saveEntry">保存する</button><button id="cancelEntry" class="secondary">キャンセル</button></div><p id="saveStatus" class="muted" role="status" aria-live="polite"></p></div>
@@ -114,10 +125,77 @@ function money(v){if(v===undefined||v===null||v==='')return '—';return Number(
 function showPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===id))}
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 function buildFields(){let html='';groups.forEach(g=>{html+='<h3>'+g.name+'</h3><div class="grid">';g.fields.forEach(([id,label])=>{html+='<div class="field"><label for="'+id+'">'+label+'</label><input id="'+id+'" inputmode="'+(id.toLowerCase().includes('hours')||id.toLowerCase().includes('days')||id.toLowerCase().includes('grade')?'decimal':'numeric')+'" type="text" placeholder="未入力可"></div>'});html+='</div>'});$('fieldsContainer').innerHTML=html}
-function clearEditor(){editingId=null;$('editorTitle').textContent='給与明細を追加';$('period').value=new Date().toISOString().slice(0,7);$('memo').value='';$('saveStatus').textContent='';groups.forEach(g=>g.fields.forEach(([id])=>$(id).value=''))}
+function clearEditor(){editingId=null;selectedPayslipPhoto=null;$('payslipPhoto').value='';$('payslipPreview').removeAttribute('src');$('payslipPreview').classList.add('hidden');$('readPayslipPhoto').disabled=true;$('ocrRawText').value='';$('ocrStatus').textContent='';$('editorTitle').textContent='給与明細を追加';$('period').value=new Date().toISOString().slice(0,7);$('memo').value='';$('saveStatus').textContent='';groups.forEach(g=>g.fields.forEach(([id])=>$(id).value=''))}
 function openEditor(entry){buildFields();clearEditor();if(entry){editingId=entry.id;$('editorTitle').textContent='給与明細を編集';$('period').value=entry.period||'';$('memo').value=entry.memo||'';groups.forEach(g=>g.fields.forEach(([id])=>$(id).value=entry[id]??''))}updateNetPay();$('editor').classList.remove('hidden')}
 function updateNetPay(){const gross=$('gross'),deductions=$('deductions'),net=$('netPay');if(!gross||!deductions||!net)return;const g=Number(gross.value.replace(/,/g,'')),d=Number(deductions.value.replace(/,/g,''));if(gross.value.trim()!==''&&deductions.value.trim()!==''&&Number.isFinite(g)&&Number.isFinite(d)){const calculated=String(g-d);if((net.value===''&&!net.dataset.manual)||net.value===net.dataset.auto){net.value=calculated;net.dataset.auto=calculated;net.dataset.manual=''}}}
 async function saveEntry(){const btn=$('saveEntry');const previousData=data;let stage='入力内容の読み取り';btn.disabled=true;$('saveStatus').textContent='保存中…';try{const entry={id:editingId||crypto.randomUUID(),period:$('period').value,memo:$('memo').value};stage='入力項目の確認';groups.forEach(g=>g.fields.forEach(field=>{const id=field[0];const el=$(id);entry[id]=el?el.value.trim():''}));stage='保存データの整形';const safeData=normalizeData(data);const nextData=Object.assign({},safeData);nextData.payslips=safeData.payslips.slice();const idx=nextData.payslips.findIndex(x=>x&&x.id===entry.id);if(idx>=0)nextData.payslips[idx]=entry;else nextData.payslips.push(entry);nextData.payslips.sort((a,b)=>(b.period||'').localeCompare(a.period||''));if(!activeRecoveryKey)throw new Error('復旧キーが読み込まれていません。いったんロックして再ログインしてね。');stage='暗号化';const nextVault=await encryptObject(nextData,activePass,un64(vault.salt));const nextRecovery=await encryptRecovery(nextData,activeRecoveryKey);const check=normalizeData(await decryptRecovery(nextRecovery,activeRecoveryKey));if(JSON.stringify(check)!==JSON.stringify(nextData))throw new Error('復旧データの確認に失敗しました');stage='端末への保存';localStorage.setItem(RECOVERY_BOX_KEY,JSON.stringify(nextRecovery));localStorage.setItem(STORAGE_KEY,JSON.stringify(nextVault));data=nextData;vault=nextVault;stage='画面の更新';$('saveStatus').textContent='保存できたよ！';$('editor').classList.add('hidden');renderAll()}catch(err){data=previousData;$('saveStatus').textContent='保存できなかったよ（'+stage+'）：'+(err&&err.message?err.message:'原因不明のエラー');}finally{btn.disabled=false}}
+// 写真OCR：Tesseract.jsをブラウザ内で実行。画像ファイル自体は送信・保存しない。
+let ocrWorker=null, selectedPayslipPhoto=null, ocrBusy=false;
+const ocrAliases={
+ workDays:['勤務日数','出勤日数'],paidLeaveUsed:['年休使用日数','有給使用日数','年休取得日数'],specialLeaveDays:['特別休暇日数'],leaveBalanceStart:['月初時点の年休残日数','月初年休残日数','年休残日数'],
+ regularHours:['通常勤務時間','通常時間'],earlyHours:['早朝勤務時間','早朝時間'],eveningHours:['夕方勤務時間','夕方時間'],holidayHours:['休日勤務時間','休日時間'],holidayEveningHours:['休日夕方勤務時間','休日夕方時間'],lateNightHours:['深夜勤務時間','深夜時間'],overtimeHours:['時間外勤務時間','残業時間','時間外時間'],lateNightOvertimeHours:['深夜時間外勤務時間','深夜残業時間'],totalHours:['総労働時間','総勤務時間','勤務時間合計'],
+ normalPay:['通常勤務支給','通常勤務賃金'],earlyPay:['早朝勤務支給','早朝手当'],eveningPay:['夕方勤務支給','夕方手当'],holidayPay:['休日勤務支給','休日手当'],holidayEveningPay:['休日夕方勤務支給','休日夕方手当'],leaveDailyPay:['年休日額支給','有給日額賃金'],premiumPay:['加算・割増賃金','割増賃金'],managerAllowance:['管理薬剤師手当'],qualificationAllowance:['公的資格手当','資格手当'],basePaySubtotal:['基本給小計'],deepNightAllowance:['深夜手当'],overtimeAllowance:['残業手当','時間外手当'],lateNightOvertimeAllowance:['深夜時間外手当'],nightExtraSubtotal:['深夜・時間外小計'],taxableCommute:['課税通勤費'],nonTaxableCommute:['非課税通勤費'],commuteSubtotal:['通勤手当合計','通勤費小計'],adjustmentPay:['調整支給','調整給'],correctionPay:['訂正支給'],systemAdjustment:['システム移行調整手当Ⅰ'],otherPay:['その他支給'],otherAllowanceSubtotal:['その他手当小計'],baseOutsideAllowanceSubtotal:['基礎外手当小計'],baseOutsidePayTotal:['基礎外支給合計'],bonus:['賞与'],otherTaxable:['その他（課税）','その他課税'],taxableExternalSubtotal:['課税対象外部小計'],leaveCompensation:['休業補償'],otherNonTaxable:['その他（非課税）','その他非課税'],nonTaxableExternalSubtotal:['非課税対象外部小計'],externalPaymentTotal:['外部支給合計'],gross:['総支給額'],
+ healthGrade:['健康保険等級'],healthInsurance:['健康保険料'],careInsurance:['介護保険料'],pensionGrade:['厚生年金等級'],pension:['厚生年金保険料'],employmentInsurance:['雇用保険料'],specialInsurance:['特別保険料'],socialInsuranceSubtotal:['社会保険料小計'],taxCategory:['税区分'],incomeTax:['所得税'],residentTax:['住民税'],taxSubtotal:['税金小計'],unionFee:['組合費'],trainingFee:['資格研修費'],rewardDeduction:['報奨金控除'],adjustmentDeduction:['調整控除'],correctionDeduction:['訂正控除'],otherDeductionSubtotal:['その他控除小計'],yearEndCollection:['年末調整徴収'],yearEndRefund:['年末調整還付'],settlement:['過不足精算'],deductions:['控除合計'],netPay:['差引支給額','差引支給額（手取り）','手取り額'],
+ baseHourlyRate:['基本時給'],earlyRate:['早朝時給'],eveningRate:['夕方時給'],holidayRate:['休日時給'],holidayEveningRate:['休日夕方時給'],premiumRate:['割増時給'],leaveDailyRate:['有給日額単価','年休日額']
+};
+function normalizeOcrText(v){return String(v||'').normalize('NFKC').replace(/[\s　:：]/g,'').replace(/[（）()]/g,'')}
+function parsePayslipOcr(text){
+ const lines=String(text||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const found={}, labels=[];
+ for(const [id,baseLabel] of groups.flatMap(g=>g.fields)){
+  const aliases=[baseLabel,...(ocrAliases[id]||[])].map(normalizeOcrText).filter(Boolean).sort((a,b)=>b.length-a.length);
+  labels.push({id,aliases});
+ }
+ for(let i=0;i<lines.length;i++){
+  const line=normalizeOcrText(lines[i]);
+  for(const item of labels){
+   if(found[item.id])continue;
+   const alias=item.aliases.find(a=>line.includes(a));
+   if(!alias)continue;
+   const at=line.indexOf(alias)+alias.length;
+   let tail=line.slice(at);
+   if(!/[0-9０-９]/.test(tail)&&i+1<lines.length){
+    const nextLine=normalizeOcrText(lines[i+1]);
+    const nextHasAnotherLabel=labels.some(other=>other.id!==item.id&&other.aliases.some(a=>nextLine.includes(a)));
+    if(!nextHasAnotherLabel)tail=nextLine;
+   }
+   const nums=tail.match(/-?\d[\d,]*(?:\.\d+)?/g);
+   if(nums&&nums.length){found[item.id]=nums[0].replace(/,/g,'');}
+  }
+ }
+ const periodText=String(text||'').normalize('NFKC');
+ const periodMatch=periodText.match(/(20\d{2})\s*[年./-]\s*(\d{1,2})\s*月?/);
+ if(periodMatch)found.__period=periodMatch[1]+'-'+String(Number(periodMatch[2])).padStart(2,'0');
+ return found;
+}
+async function loadTesseract(){
+ if(window.Tesseract)return;
+ await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';script.onload=resolve;script.onerror=()=>reject(new Error('OCRエンジンを読み込めませんでした。通信状態を確認してね。'));document.head.appendChild(script)});
+}
+async function makeOcrImage(file){
+ const bitmap=await createImageBitmap(file);const maxSide=2400;const scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+ const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+ const ctx=canvas.getContext('2d',{willReadFrequently:false});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();return canvas;
+}
+async function runPayslipOcr(){
+ if(!selectedPayslipPhoto||ocrBusy)return;
+ const btn=$('readPayslipPhoto'),status=$('ocrStatus');ocrBusy=true;btn.disabled=true;status.textContent='OCRエンジンを準備中…';
+ try{
+  await loadTesseract();
+  if(!ocrWorker)ocrWorker=await Tesseract.createWorker('jpn',1,{logger:m=>{if(m.status==='recognizing text')status.textContent='写真を読み取り中… '+Math.round((m.progress||0)*100)+'%';else if(m.status)status.textContent='準備中… '+m.status}});
+  status.textContent='写真を読み取り中…';
+  const ocrImage=await makeOcrImage(selectedPayslipPhoto);const result=await ocrWorker.recognize(ocrImage);
+  const raw=result.data.text||'';$('ocrRawText').value=raw;
+  const parsed=parsePayslipOcr(raw);let count=0;
+  for(const [id,value] of Object.entries(parsed)){if(id==='__period'){$('period').value=value;continue}const el=$(id);if(el&&value!==''){el.value=value;count++}}
+  updateNetPay();status.textContent='読み取り完了！ '+count+'項目を入力欄に反映したよ。数字や項目名を必ず確認・修正してね。';
+  if(!count)status.textContent='文字は読み取れたけれど、項目への自動反映はできなかったよ。下の「読み取った文字」を確認してね。';
+ }catch(err){status.textContent='読み取りできなかったよ：'+(err&&err.message?err.message:'原因不明のエラー')}
+ finally{ocrBusy=false;btn.disabled=!selectedPayslipPhoto}
+}
+$('payslipPhoto').addEventListener('change',e=>{selectedPayslipPhoto=e.target.files&&e.target.files[0]||null;const preview=$('payslipPreview');if(preview.dataset.url)URL.revokeObjectURL(preview.dataset.url);if(selectedPayslipPhoto){const url=URL.createObjectURL(selectedPayslipPhoto);preview.src=url;preview.dataset.url=url;preview.classList.remove('hidden');$('readPayslipPhoto').disabled=false;$('ocrStatus').textContent='写真を選択したよ。読み取りボタンを押してね。'}else{preview.removeAttribute('src');preview.classList.add('hidden');$('readPayslipPhoto').disabled=true}});
+$('readPayslipPhoto').addEventListener('click',runPayslipOcr);
+
 function renderPayslips(){const list=$('payslipList');if(!data.payslips.length){list.className='empty';list.textContent='まだ明細はありません';return}list.className='';list.innerHTML=data.payslips.map(x=>`<div class="item"><div class="itemtop"><div><b>${x.period||'年月未設定'}</b><div class="muted">総支給 ${money(x.gross)} ・ 控除 ${money(x.deductions)} ・ 手取り ${money(x.netPay)}</div></div><div class="row" style="flex:0 0 auto"><button class="secondary" data-edit="${x.id}">編集</button><button class="danger" data-delete="${x.id}">削除</button></div></div></div>`).join('');list.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openEditor(data.payslips.find(x=>x.id===b.dataset.edit)));list.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{if(confirm('この給与明細を削除する？')){data.payslips=data.payslips.filter(x=>x.id!==b.dataset.delete);saveData().then(renderAll)}})}
 function renderLeave(){ $('leaveBalance').value=data.leave.balance??'';$('leaveGrantDate').value=data.leave.grantDate??'';const el=$('leaveList');if(!data.leave.records.length){el.innerHTML='<div class="empty">取得記録はありません</div>';return}el.innerHTML=data.leave.records.map((x,i)=>`<div class="item itemtop"><span>${x.date}　${x.days}日 <small class="muted">${x.memo||''}</small></span><button class="danger" data-leave="${i}">削除</button></div>`).join('');el.querySelectorAll('[data-leave]').forEach(b=>b.onclick=()=>{data.leave.records.splice(Number(b.dataset.leave),1);saveData().then(renderAll)})}
 function renderWork(){const el=$('workList');if(!data.work.length){el.className='empty';el.textContent='まだ記録はありません';return}el.className='';el.innerHTML=data.work.map((x,i)=>`<div class="item itemtop"><span><b>${x.date}</b>　${x.hours||'—'}時間<div class="muted">${x.memo||''}</div></span><button class="danger" data-work="${i}">削除</button></div>`).join('');el.querySelectorAll('[data-work]').forEach(b=>b.onclick=()=>{data.work.splice(Number(b.dataset.work),1);saveData().then(renderAll)})}
